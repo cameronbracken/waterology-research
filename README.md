@@ -14,7 +14,7 @@ Research workflows are runtime neutral. Private machine details, accounts, and c
 ## Layout
 
 ```text
-skills/             19 canonical research, figure, report, and verification skills
+skills/             20 canonical research, figure, report, and verification skills
 agent-definitions/  3 canonical subagents (researcher, reviewer, engineer)
 .agent/agents/      generated Antigravity agents
 agents/             generated Claude Code agents
@@ -117,7 +117,7 @@ wgy hf-repo-read-file cameronbracken/example-dataset README.md
 
 ## Skills, agents, and constraints
 
-### Core skills (19) and command shims
+### Core skills (20) and command shims
 
 | Skill | Command shim | Purpose |
 | --- | --- | --- |
@@ -131,6 +131,7 @@ wgy hf-repo-read-file cameronbracken/example-dataset README.md
 | `diagrams` | - | 7-role TikZ flowcharts (`flowchart-tikz.sty`) and `check_tikz_svg.py` overlap verification |
 | `reports` | - | Standalone Markdown report bundles (`reports/<slug>-<YYYY-MM-DD>/`) and interactive Quarto HTML |
 | `compile-latex` | `/compile-latex` | Verified `latexmk` + XeLaTeX builds and overfull-box diagnostics |
+| `latex-paper-workflow` | - | Git + Overleaf manuscript layout, semantic line breaks, milestone tags, and automated `latexdiff` CI |
 | `publish-blog-post` | - | Quarto blog post drafting, WebP media preparation, and deployment checks |
 | `literature-review` | `/lit` | Multi-provider literature review, deep research, ML recipe lookup, and Zotero sync |
 | `bib-validate` | `/bib-validate` | BibTeX key typo detection and OpenAlex/Crossref DOI verification |
