@@ -41,7 +41,7 @@ Write clear, grounded, peer-to-peer scientific prose for journal manuscripts, da
   4. Structured multi-point contrasts between methods in Discussion or Conclusions.
 - **Transitions, terminology, and punctuation:**
   - Use contrastive openings (`While ..., ...`, `Although ..., ...`) and clear logical pivots (`However,`, `For example,`, `In addition,`, `Specifically,`, `In contrast,`, `Conversely,`, `Furthermore,`, `Consequently,`, `Therefore,`).
-  - Define acronyms once on first use in the Abstract and again on first use in the main text. Pair specialized terms on first appearance with a brief operational gloss (`positive residual load events, the supply gap left when variable generation cannot meet demand`). Maintain one term, capitalization, and hyphenation pattern per concept.
+  - Define acronyms once on first use in the Abstract and again on first use in the main text. Pair specialized terms on first appearance with a brief operational gloss (`positive residual load events, the supply gap left when variable generation cannot meet demand`). Maintain one term, capitalization, and hyphenation pattern per concept. Do not invent hyphenated compounds (such as `observation-constrained` or `decision-ready`); keep established domain terms and unpack ad-hoc combinations into plain phrases (`constrained by observations`, `useful for planning`).
   - Never use exclamation marks. Avoid decorative bolding and em-dash chains; use parentheticals judiciously for period bounds `(1980-2019)`, units, acronym definitions, or concise examples `(e.g., ...)`.
 
 ## Equations, visuals, and quantitative rigor
@@ -55,4 +55,4 @@ Write clear, grounded, peer-to-peer scientific prose for journal manuscripts, da
 
 1. **Argument and scope:** Confirm that every section motivates choices operationally, defines temporal/spatial bounds and exclusion counts explicitly, and separates modeled proxies from real-world system operations.
 2. **Claim calibration:** Check that observed statistics use direct verbs while mechanisms, extrapolations, and scenario projections carry calibrated hedges, and that null or counterintuitive findings include a concrete diagnosis.
-3. **Cadence and prose hygiene:** Break 45+ word sentences, replace bulleted fragments with cohesive paragraphs, balance `we` agency with passive pipeline descriptions, eliminate repeated `In this study` openings, and verify equation symbol definitions and standalone captions.
+3. **Cadence and prose hygiene:** Break 45+ word sentences, unpack coined hyphenated compounds, replace bulleted fragments with cohesive paragraphs, balance `we` agency with passive pipeline descriptions, eliminate repeated `In this study` openings, and verify equation symbol definitions and standalone captions.

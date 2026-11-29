@@ -22,7 +22,7 @@ Write clear, conversational, technically accurate prose. Sound like a pragmatic 
 - **Concrete over abstract:** Anchor claims in exact numbers, units, tolerances, file paths, commands, or a small runnable example rather than vague generalities. Explain _why_ a tool, constraint, or workaround was chosen.
 - **Credit and candor:** Credit upstream authors, datasets, and tools up front. State trade-offs, rough edges, and unknowns plainly (including when an apparent speedup or metric looks inflated or untested) rather than overselling.
 - **Cut AI and marketing slop:** Remove filler openings and stock buzzwords (`delve`, `seamless`, `game-changer`, `tapestry`, `robust ecosystem`, `leverage` when `use` works, `"it's worth noting that"`, `"let's dive in"`, `"in conclusion"`).
-- **Clean punctuation:** Keep sentence length varied and readable. Use plain ASCII punctuation unless a symbol requires Unicode; prefer commas, colons, or parentheses over em-dash chains.
+- **Clean punctuation:** Keep sentence length varied and readable. Use plain ASCII punctuation unless a symbol requires Unicode; prefer commas, colons, or parentheses over em-dash chains, and avoid inventing hyphenated compounds where plain phrases read better.
 
 ## Markdown formatting and delivery
 

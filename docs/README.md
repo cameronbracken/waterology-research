@@ -6,4 +6,4 @@
 - [Installation lifecycle](install-lifecycle.md): upgrade, link, uninstall, and recover runtime assets across Antigravity, Claude Code, Codex, OpenCode, and Pi.
 - [Native TORC setup](torc.md): run local, remote SSH, and Slurm compute workflows directly with TORC and macOS Keychain.
 - [Apptainer environments](apptainer.md): freeze compiled and HPC environments for archival paper reproduction.
-- [Releases](releases/1.0.3.md): release notes through 1.0.3.
+- [Releases](releases/1.0.4.md): release notes through 1.0.4.

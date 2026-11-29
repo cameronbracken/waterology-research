@@ -90,6 +90,9 @@ def test_scientific_writing_is_separated_from_general_writing_without_author_pap
     assert "../scientific-writing/SKILL.md" in detailed_text
     assert "never both" in concise_text.lower()
     assert "never both" in detailed_text.lower()
+    assert "hyphenated compounds" in concise_text.lower()
+    assert "hyphenated compounds" in detailed_text.lower()
+    assert "hyphenated compounds" in general_text.lower()
     assert len(detailed_text.split()) > len(concise_text.split())
 
     for path in (
