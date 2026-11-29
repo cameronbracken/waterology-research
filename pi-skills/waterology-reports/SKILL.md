@@ -25,20 +25,26 @@ Place every technical, scientific, or benchmark report in `reports/<topic>-<YYYY
 
 ```text
 reports/<topic>-<YYYY-MM-DD>/
+├── README.md                   # Concise bundle overview and file index linking to the report, data, figures, and scripts
 ├── <TOPIC>_REPORT.md           # Primary Markdown report
-├── README.md                   # Synchronized copy of <TOPIC>_REPORT.md for Git folder rendering
-├── <topic>_results.json        # Machine-readable single source of truth for metrics and series
+├── results.yaml                # Machine-readable provenance, run parameters, and headline scalar KPIs
+├── data/                       # Tabular datasets backing figures and tables (CSV default; Parquet when large or typed)
+│   ├── <summary_table>.csv
+│   └── ...
 ├── COMPARISON_MODELS.md        # Optional companion reference for baseline equations and citations
 └── figures/                    # 200-DPI Cairo PNG (or SVG) figures
     ├── fig1_<slug>.png
     └── ...
 scripts/
-└── plot_<topic>_figures.R      # Deterministic script regenerating figures from <topic>_results.json
+└── plot_<topic>_figures.R      # Deterministic script regenerating figures from results.yaml and data/
 ```
 
-1. **Single source of truth (`<topic>_results.json`):** Compute and save all metrics, tables, and diagnostic curves into `<topic>_results.json` (or `.yaml`), and read directly from it in plotting scripts (`scripts/plot_<topic>_figures.R` or `.py`) — never hardcode unverified numbers.
-2. **Portable relative links:** Use relative paths (`figures/fig1_...png` and `../../src/...`) so the bundle works identically locally, on GitHub/GitLab, and in exports.
-3. **Sync `README.md`:** Keep `README.md` identical to `<TOPIC>_REPORT.md` via `scripts/verify_report_bundle.py --sync-readme`.
+1. **Single source of truth (`results.yaml` + `data/`):** Separate scalar summaries from tabular series so outputs remain readable without JSON quoting noise and avoid YAML 1.1 implicit-typing pitfalls:
+   - **`results.yaml`:** Store run provenance, parameters, and headline scalar KPIs only (shallow, roughly `< 100` lines). Always use `yaml.safe_load()` / `yaml.safe_dump(..., sort_keys=False)` in Python (or YAML 1.2 via `ruamel.yaml`) and `yaml::read_yaml()` in R, quoting ISO dates and ambiguous string IDs/codes explicitly. Never store bulk tables or raw ID columns in YAML.
+   - **`data/*.csv` (default) vs. `data/*.parquet`:** Save tabular summaries and figure series in `data/*.csv` by default so small tables diff cleanly in Git and render on GitHub/GitLab. Switch a table to `data/*.parquet` whenever any trigger trips: `> 10,000` rows, `> 1 MB` uncompressed, `> 30` columns, or strict schema preservation is required (timezone-aware timestamps, nested columns, or large catalogs with leading-zero string IDs). Plotting scripts (`scripts/plot_<topic>_figures.R` or `.py`) must read directly from `results.yaml` and `data/` (passing explicit string column types for small CSVs containing leading-zero IDs) — never hardcode unverified numbers.
+   - Use JSON (`<topic>_results.json`) only when extending an existing JSON-based bundle or when an external tool requires it.
+2. **Portable relative links:** Use relative paths (`figures/fig1_...png`, `data/...`, and `../../src/...`) so the bundle works identically locally, on GitHub/GitLab, and in exports.
+3. **Bundle `README.md`:** Write `README.md` as a concise landing page—never a verbatim duplicate of `<TOPIC>_REPORT.md`. Give a short introduction/overview of the report (purpose, scope, and headline takeaways) followed by relative links to `<TOPIC>_REPORT.md`, `results.yaml`, `data/` tables, companion docs, `figures/`, and regeneration scripts. Pass `--write-readme` to `scripts/verify_report_bundle.py` to scaffold a starter overview/index, then tailor it as needed.
 
 ---
 
@@ -81,8 +87,8 @@ Use [`resources/earth_tone_plot_template.R`](./resources/earth_tone_plot_templat
 
 ## 4. Verification
 
-Run [`scripts/verify_report_bundle.py`](./scripts/verify_report_bundle.py) before finishing:
+Run [`scripts/verify_report_bundle.py`](./scripts/verify_report_bundle.py) before finishing (pass `--write-readme` to generate a starter overview/index `README.md` if one does not exist yet):
 
 ```sh
-python3 <skill-directory>/scripts/verify_report_bundle.py path/to/reports/<topic>-<YYYY-MM-DD>/<TOPIC>_REPORT.md --sync-readme
+python3 <skill-directory>/scripts/verify_report_bundle.py path/to/reports/<topic>-<YYYY-MM-DD>/<TOPIC>_REPORT.md
 ```

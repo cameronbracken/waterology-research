@@ -24,13 +24,14 @@ Default to **`light`** mode unless the user requests **`strict`** mode (used for
 | Content | Format |
 | --- | --- |
 | Settings people edit by hand (`pixi.toml`, `.zotero.toml`) | TOML |
-| Structured records, ledgers, and configurations read by people and tools | YAML |
+| Structured records, ledgers, report scalar summaries (`results.yaml`), and configurations read by people and tools | YAML |
+| Tabular analysis and report datasets (`data/`) | CSV (`<= 10,000` rows, `<= 1 MB`, `<= 30` cols) or Parquet (larger or schema-sensitive) |
 | Notes, skills, code documentation, and standalone report bundles (`reports/<slug>-<YYYY-MM-DD>/`) | Markdown, with TikZ for diagrams |
 | Polished PDF reports, manuscripts, and white papers | LaTeX, with TikZ for diagrams |
 | Reports requiring interactive graphics | Quarto HTML (`embed-resources: true`) |
-| Machine-to-machine interchange or single-source plot metric payloads | JSON or JSONL |
+| Machine-to-machine interchange or external tool/API payloads | JSON or JSONL |
 
-Use JSON only when a tool, protocol, or plotting pipeline specifies it. Prefer YAML when a person will read structured records directly.
+Use JSON only when an external tool, protocol, or legacy pipeline specifies it. Prefer YAML (`safe_load`/`safe_dump`, scalars and metadata only) paired with CSV or Parquet for report and analysis outputs.
 
 ## Matching conventions and skills
 

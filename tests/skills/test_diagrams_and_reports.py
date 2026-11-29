@@ -42,20 +42,40 @@ def test_reports_skill_defaults_to_markdown_bundle_with_bundled_resources() -> N
     assert "resources/report_template.md" in text
     assert "resources/earth_tone_plot_template.R" in text
     assert "scripts/verify_report_bundle.py" in text
+    assert "README.md" in text
+    assert "results.yaml" in text
+    assert "data/*.csv" in text
+    assert "data/*.parquet" in text
+    assert "10,000" in text
+    assert "safe_load" in text
+    assert "Synchronized copy" not in text
+    assert "--sync-readme" not in text
     assert REPORTS_TEMPLATE.is_file()
     assert REPORTS_PLOT_TEMPLATE.is_file()
     assert REPORTS_VERIFIER.is_file()
+    plot_template_text = REPORTS_PLOT_TEMPLATE.read_text(encoding="utf-8")
+    assert "library(yaml)" in plot_template_text
+    assert "results.yaml" in plot_template_text
 
 
-def test_verify_report_bundle_accepts_valid_bundle_and_syncs_readme(tmp_path: Path) -> None:
+def test_verify_report_bundle_accepts_valid_bundle_and_writes_readme_index(tmp_path: Path) -> None:
     bundle_dir = tmp_path / "reports" / "demo-2026-11-08"
     fig_dir = bundle_dir / "figures"
+    data_dir = bundle_dir / "data"
     fig_dir.mkdir(parents=True)
+    data_dir.mkdir(parents=True)
     (fig_dir / "fig1_demo.png").write_bytes(b"\x89PNG\r\n\x1a\nvalid")
+    (bundle_dir / "results.yaml").write_text("score: 0.95\n", encoding="utf-8")
+    (data_dir / "summary.csv").write_text("method,score\nA,0.95\n", encoding="utf-8")
+    (data_dir / "series.parquet").write_bytes(b"PAR1stubPAR1")
 
     report_md = bundle_dir / "DEMO_REPORT.md"
     report_md.write_text(
         "# Demo Report (`demo-2026-11-08`)\n\n"
+        "**Date:** November 8, 2026  \n"
+        "**Primary Engine:** DemoSim\n\n"
+        "## 1. Executive Summary\n\n"
+        "This benchmark evaluates Model A against baseline metrics across five basins.\n\n"
         "![Figure 1: Demo Figure](figures/fig1_demo.png)\n"
         "**Figure 1:** *(a) Panel A; (b) Panel B.*\n\n"
         "<details>\n"
@@ -69,7 +89,7 @@ def test_verify_report_bundle_accepts_valid_bundle_and_syncs_readme(tmp_path: Pa
     )
 
     proc = subprocess.run(
-        [sys.executable, str(REPORTS_VERIFIER), str(report_md), "--sync-readme"],
+        [sys.executable, str(REPORTS_VERIFIER), str(report_md), "--write-readme"],
         capture_output=True,
         check=False,
         text=True,
@@ -78,7 +98,79 @@ def test_verify_report_bundle_accepts_valid_bundle_and_syncs_readme(tmp_path: Pa
     assert "[PASS]" in proc.stdout
     readme = bundle_dir / "README.md"
     assert readme.is_file()
-    assert readme.read_text(encoding="utf-8") == report_md.read_text(encoding="utf-8")
+    readme_text = readme.read_text(encoding="utf-8")
+    assert readme_text != report_md.read_text(encoding="utf-8")
+    assert "[DEMO_REPORT.md](DEMO_REPORT.md)" in readme_text
+    assert "[results.yaml](results.yaml)" in readme_text
+    assert "[data/summary.csv](data/summary.csv)" in readme_text
+    assert "[data/series.parquet](data/series.parquet)" in readme_text
+    assert "figures/fig1_demo.png" in readme_text
+    assert "This benchmark evaluates Model A" in readme_text
+
+    # Re-running without --write-readme validates the existing overview README cleanly
+    recheck = subprocess.run(
+        [sys.executable, str(REPORTS_VERIFIER), str(report_md)],
+        capture_output=True,
+        check=False,
+        text=True,
+    )
+    assert recheck.returncode == 0, recheck.stderr
+
+
+def test_verify_report_bundle_rejects_missing_or_duplicate_readme(tmp_path: Path) -> None:
+    bundle_dir = tmp_path / "reports" / "dup-2026-11-08"
+    fig_dir = bundle_dir / "figures"
+    fig_dir.mkdir(parents=True)
+    (fig_dir / "fig1_demo.png").write_bytes(b"\x89PNG\r\n\x1a\nvalid")
+
+    report_md = bundle_dir / "DUP_REPORT.md"
+    report_text = (
+        "# Dup Report\n\n"
+        "![Figure 1: Demo Figure](figures/fig1_demo.png)\n"
+        "**Figure 1:** *Panel A.*\n\n"
+        "<details>\n"
+        "<summary><strong>Table 1: Demo Table</strong></summary>\n\n"
+        "**Table 1:** *Caption.*\n\n"
+        "| Method | Score |\n"
+        "| :--- | :---: |\n"
+        "| `A` | 0.95 |\n\n"
+        "</details>\n"
+    )
+    report_md.write_text(report_text, encoding="utf-8")
+
+    # Missing README.md fails
+    missing_proc = subprocess.run(
+        [sys.executable, str(REPORTS_VERIFIER), str(report_md)],
+        capture_output=True,
+        check=False,
+        text=True,
+    )
+    assert missing_proc.returncode == 1
+    assert "Missing bundle README.md" in missing_proc.stderr
+
+    # Verbatim duplicate README.md fails
+    readme = bundle_dir / "README.md"
+    readme.write_text(report_text, encoding="utf-8")
+    dup_proc = subprocess.run(
+        [sys.executable, str(REPORTS_VERIFIER), str(report_md)],
+        capture_output=True,
+        check=False,
+        text=True,
+    )
+    assert dup_proc.returncode == 1
+    assert "duplicate" in dup_proc.stderr.lower()
+
+    # README.md with broken relative link or missing report link fails
+    readme.write_text("# Overview\n\nSee [missing.json](missing.json).\n", encoding="utf-8")
+    broken_proc = subprocess.run(
+        [sys.executable, str(REPORTS_VERIFIER), str(report_md)],
+        capture_output=True,
+        check=False,
+        text=True,
+    )
+    assert broken_proc.returncode == 1
+    assert "DUP_REPORT.md" in broken_proc.stderr
+    assert "missing.json" in broken_proc.stderr
 
 
 def test_verify_report_bundle_rejects_unpaired_or_open_details(tmp_path: Path) -> None:

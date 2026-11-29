@@ -1,17 +1,24 @@
 #!/usr/bin/env Rscript
 # =============================================================================
 # Reusable Earth-Tone Publication Figure Template for Technical & Benchmark Reports
-# Usage: Rscript scripts/plot_<topic>_figures.R <results.json> <figures_dir>
+# Usage: Rscript scripts/plot_<topic>_figures.R <results.yaml> <data_dir> <figures_dir>
 # =============================================================================
 
 suppressPackageStartupMessages({
-  library(jsonlite)
+  library(yaml)
+  library(readr)
+  # library(arrow)  # Uncomment when reading data/*.parquet tables
 })
 
 args <- commandArgs(trailingOnly = TRUE)
-json_path <- if (length(args) >= 1) args[1] else "reports/example/results.json"
-fig_dir   <- if (length(args) >= 2) args[2] else "reports/example/figures"
+results_path <- if (length(args) >= 1) args[1] else "reports/example/results.yaml"
+data_dir     <- if (length(args) >= 2) args[2] else "reports/example/data"
+fig_dir      <- if (length(args) >= 3) args[3] else "reports/example/figures"
 dir.create(fig_dir, recursive = TRUE, showWarnings = FALSE)
+
+# Load scalar metadata/KPIs and tabular series (use arrow::read_parquet() for >10k rows, >1 MB, >30 cols, or typed schemas)
+# meta <- yaml::read_yaml(results_path)
+# summary_df <- readr::read_csv(file.path(data_dir, "summary.csv"), show_col_types = FALSE)
 
 # Cohesive Earth-Tone Publication Palette
 ET_PINE     <- "#2e6b4e"
