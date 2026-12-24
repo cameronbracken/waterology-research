@@ -12,14 +12,15 @@ pixi run waterology --help
 pixi run waterology doctor
 ```
 
-Install the adapters needed by your project or user configuration (`--scope user`):
+Install user-scoped adapters from the source checkout (or omit `--scope user` and pass `--target <project-path>` for another repository; project installs cannot target the `waterology-research` checkout itself):
 
 ```console
 pixi run waterology install antigravity --scope user
-pixi run waterology install claude
-pixi run waterology install codex
-pixi run waterology install opencode
-pixi run waterology install pi
+pixi run waterology install claude --scope user
+pixi run waterology install codex --scope user
+pixi run waterology install opencode --scope user
+pixi run waterology install pi --scope user
+pixi run waterology install all --scope user --dry-run
 ```
 
 To expose `waterology`, `wgy`, and `waterology-mcp` globally on `PATH` and refresh Claude/Codex plugins:

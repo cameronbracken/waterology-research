@@ -36,12 +36,12 @@ def test_distribution_name_preserves_waterology_cli_and_slim_deps() -> None:
 def test_readme_and_docs_links_resolve() -> None:
     readme = (ROOT / "README.md").read_text(encoding="utf-8")
     for command in (
-        "pixi run waterology install antigravity",
-        "pixi run waterology install claude",
-        "pixi run waterology install codex",
-        "pixi run waterology install opencode",
-        "pixi run waterology install pi",
-        "pixi run waterology install all --dry-run",
+        "pixi run waterology install antigravity --scope user",
+        "pixi run waterology install claude --scope user",
+        "pixi run waterology install codex --scope user",
+        "pixi run waterology install opencode --scope user",
+        "pixi run waterology install pi --scope user",
+        "pixi run waterology install all --scope user --dry-run",
         "pixi run waterology doctor",
     ):
         assert command in readme

@@ -36,25 +36,25 @@ ATTRIBUTION.md      citation ledger for adapted upstream material
 
 ## Install
 
-Install the development environment and runtime adapters:
+Install the development environment and user-scoped runtime adapters from a source checkout:
 
 ```console
 pixi install
-pixi run waterology install antigravity
-pixi run waterology install claude
-pixi run waterology install codex
-pixi run waterology install opencode
-pixi run waterology install pi
-pixi run waterology install all --dry-run
+pixi run waterology install antigravity --scope user
+pixi run waterology install claude --scope user
+pixi run waterology install codex --scope user
+pixi run waterology install opencode --scope user
+pixi run waterology install pi --scope user
+pixi run waterology install all --scope user --dry-run
 pixi run waterology doctor
 ```
 
-Project scope is the default. Use `--scope user` for user configuration. `--target` is available only for project installs. Both `install` and `doctor` support `--json`. See [installation lifecycle](docs/install-lifecycle.md) for upgrades, `--mode link`, uninstall, and recovery.
+Project scope is the default (`--target <project-path>`), and project installs cannot target the `waterology-research` source checkout itself. Use `--scope user` for user configuration (`--target` is available only for project installs). Both `install` and `doctor` support `--json`. See [installation lifecycle](docs/install-lifecycle.md) for upgrades, `--mode link`, uninstall, and recovery.
 
-For a user-scoped Codex install:
+For a project-scoped install into another repository:
 
 ```console
-pixi run waterology install codex --scope user
+pixi run waterology install all --target ../my-project --dry-run
 ```
 
 Root `skills/` is canonical. Codex loads skills and MCP from `.codex-plugin/plugin.json` (`pixi run reinstall-plugins --runtime codex`), while `waterology install codex` installs generated agents in `.codex/agents/`. See the [Codex plugin documentation](https://developers.openai.com/plugins/concepts/plugins), [OpenCode skills documentation](https://opencode.ai/docs/skills), and [OpenCode agent documentation](https://opencode.ai/v2/docs/agents).

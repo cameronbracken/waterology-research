@@ -268,3 +268,49 @@ def test_user_opencode_plan_falls_back_when_xdg_config_home_is_empty(
 
     destinations = {action.destination.relative_to(tmp_path).as_posix() for action in plan.actions}
     assert ".config/opencode/skills/project-conventions" in destinations
+
+
+def test_project_plan_rejects_active_asset_catalog_root() -> None:
+    catalog = AssetCatalog.discover()
+
+    with pytest.raises(ValueError, match="--scope user"):
+        build_install_plan(
+            runtime=Runtime.PI,
+            scope=InstallScope.PROJECT,
+            target=catalog.root,
+            mode=InstallMode.COPY,
+            catalog=catalog,
+        )
+
+
+def test_project_plan_rejects_another_waterology_source_checkout(tmp_path: Path) -> None:
+    checkout = tmp_path / "waterology-worktree"
+    (checkout / "skills").mkdir(parents=True)
+    (checkout / "agent-definitions").mkdir(parents=True)
+    (checkout / "pyproject.toml").write_text('[project]\nname = "waterology-research"\n')
+
+    with pytest.raises(ValueError, match="--target"):
+        build_install_plan(
+            runtime=Runtime.CLAUDE,
+            scope=InstallScope.PROJECT,
+            target=checkout,
+            mode=InstallMode.COPY,
+            catalog=AssetCatalog.discover(),
+        )
+
+
+def test_user_plan_allows_default_cwd_inside_source_checkout(
+    tmp_path: Path, monkeypatch
+) -> None:
+    catalog = AssetCatalog.discover()
+    monkeypatch.setattr(Path, "home", classmethod(lambda cls: tmp_path))
+
+    plan = build_install_plan(
+        runtime=Runtime.CODEX,
+        scope=InstallScope.USER,
+        target=catalog.root,
+        mode=InstallMode.COPY,
+        catalog=catalog,
+    )
+
+    assert plan.trusted_root == tmp_path.absolute()

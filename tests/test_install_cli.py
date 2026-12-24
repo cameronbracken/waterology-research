@@ -207,3 +207,20 @@ def test_install_invalid_runtime_scope_or_mode_is_usage_error(arguments: list[st
     result = runner.invoke(app, arguments)
 
     assert result.exit_code == 2
+
+
+def test_install_all_rejects_waterology_source_checkout_with_guidance() -> None:
+    catalog_root = AssetCatalog.discover().root
+
+    result = runner.invoke(
+        app,
+        ["install", "all", "--target", str(catalog_root), "--dry-run", "--json"],
+    )
+
+    assert result.exit_code == 1
+    payload = json.loads(result.stdout)
+    assert payload["status"] == "fail"
+    assert payload["conflicts"] == []
+    assert payload["error"]["type"] == "ValueError"
+    assert "--scope user" in payload["error"]["message"]
+    assert "--target" in payload["error"]["message"]

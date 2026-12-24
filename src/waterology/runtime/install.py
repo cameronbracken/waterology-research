@@ -6,6 +6,7 @@ import re
 import shutil
 import sys
 import tempfile
+import tomllib
 from contextlib import contextmanager
 from dataclasses import dataclass
 from enum import StrEnum
@@ -98,6 +99,36 @@ def build_install_plan(
     mode: InstallMode,
     catalog: AssetCatalog,
 ) -> InstallPlan:
+    return _build_install_plan(
+        runtime,
+        scope,
+        target,
+        mode,
+        catalog,
+        allow_source_checkout=False,
+    )
+
+
+def _build_install_plan(
+    runtime: Runtime,
+    scope: InstallScope,
+    target: Path,
+    mode: InstallMode,
+    catalog: AssetCatalog,
+    *,
+    allow_source_checkout: bool,
+) -> InstallPlan:
+    if (
+        not allow_source_checkout
+        and scope is InstallScope.PROJECT
+        and _is_waterology_source_root(target, catalog)
+    ):
+        resolved = target.resolve()
+        raise ValueError(
+            "Cannot run a project-scope install into the Waterology source checkout "
+            f"({resolved}). Use --scope user for user configuration or --target <project-path> "
+            "for another repository."
+        )
     directories, trusted_root = _installation_layout(runtime, scope, target)
     agent_directory = _agent_directory(runtime)
     # The Codex plugin provides skills and MCP. Copies in .agents/skills would
@@ -124,6 +155,25 @@ def build_install_plan(
         actions=actions,
         trusted_root=trusted_root,
     )
+
+
+def _is_waterology_source_root(target: Path, catalog: AssetCatalog) -> bool:
+    resolved_target = target.resolve()
+    if resolved_target == catalog.root.resolve():
+        return True
+    pyproject = resolved_target / "pyproject.toml"
+    if not (
+        pyproject.is_file()
+        and (resolved_target / "skills").is_dir()
+        and (resolved_target / "agent-definitions").is_dir()
+    ):
+        return False
+    try:
+        data = tomllib.loads(pyproject.read_text(encoding="utf-8"))
+    except (OSError, tomllib.TOMLDecodeError, UnicodeDecodeError):
+        return False
+    project = data.get("project")
+    return isinstance(project, dict) and project.get("name") == "waterology-research"
 
 
 def preflight(plan: InstallPlan, force: bool = False) -> tuple[InstallConflict, ...]:
@@ -455,7 +505,14 @@ def _retired_conflicts(plan: InstallPlan, records: dict[Path, dict]) -> tuple[In
 def build_uninstall_plan(
     runtime: Runtime, scope: InstallScope, target: Path, catalog: AssetCatalog
 ) -> InstallPlan:
-    plan = build_install_plan(runtime, scope, target, InstallMode.COPY, catalog)
+    plan = _build_install_plan(
+        runtime,
+        scope,
+        target,
+        InstallMode.COPY,
+        catalog,
+        allow_source_checkout=True,
+    )
     conflicts = _plan_path_conflicts(plan)
     if conflicts:
         raise InstallConflictError(conflicts)
@@ -471,7 +528,14 @@ def build_uninstall_plan(
     if len(modes) > 1:
         raise ValueError("Installation manifests disagree on install mode; manual cleanup required")
     if modes:
-        plan = build_install_plan(runtime, scope, target, modes.pop(), catalog)
+        plan = _build_install_plan(
+            runtime,
+            scope,
+            target,
+            modes.pop(),
+            catalog,
+            allow_source_checkout=True,
+        )
     return plan
 
 
