@@ -42,6 +42,23 @@ def test_default_selection_reinstalls_only_previous_installs() -> None:
         reinstall_plugins.select_runtimes("auto", {"codex": None, "claude": None})
 
 
+def test_list_command_scopes_codex_to_waterology_marketplace() -> None:
+    assert reinstall_plugins.build_list_command("codex") == (
+        "codex",
+        "plugin",
+        "list",
+        "--marketplace",
+        "waterology",
+        "--json",
+    )
+    assert reinstall_plugins.build_list_command("claude") == (
+        "claude",
+        "plugin",
+        "list",
+        "--json",
+    )
+
+
 def test_mcp_reinstall_uses_editable_source_with_mcp_and_zotero_extras(tmp_path: Path) -> None:
     assert reinstall_plugins.build_mcp_plan(tmp_path) == (
         (
@@ -59,9 +76,11 @@ def test_dry_run_includes_mcp_reinstall(
     monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
 ) -> None:
     project_root = SCRIPT.parents[1].resolve()
+    commands: list[tuple[str, ...]] = []
 
     def fake_run_json(command: tuple[str, ...], *, cwd: Path) -> object:
         assert cwd == project_root
+        commands.append(command)
         if command[2] == "list":
             return {"installed": [{"pluginId": "waterology@waterology", "enabled": True}]}
         return {
@@ -74,6 +93,10 @@ def test_dry_run_includes_mcp_reinstall(
     monkeypatch.setattr(reinstall_plugins, "_run_json", fake_run_json)
 
     assert reinstall_plugins.main(["--runtime", "codex", "--dry-run"]) == 0
+    assert commands == [
+        ("codex", "plugin", "list", "--marketplace", "waterology", "--json"),
+        ("codex", "plugin", "marketplace", "list", "--json"),
+    ]
     assert (
         f"Would run: uv tool install --editable {project_root}[mcp,zotero] --force"
         in capsys.readouterr().out

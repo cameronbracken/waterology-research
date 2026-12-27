@@ -68,6 +68,12 @@ def select_runtimes(requested: str, installs: dict[str, Installation | None]) ->
     return (requested,)
 
 
+def build_list_command(runtime: str) -> tuple[str, ...]:
+    if runtime == "codex":
+        return ("codex", "plugin", "list", "--marketplace", MARKETPLACE, "--json")
+    return (runtime, "plugin", "list", "--json")
+
+
 def build_mcp_plan(project_root: Path) -> tuple[tuple[str, ...], ...]:
     return (
         (
@@ -242,14 +248,14 @@ def main(argv: Sequence[str] | None = None) -> int:
     marketplace_payloads: dict[str, object] = {}
     if "codex" in probed and "codex" not in missing:
         installs["codex"] = detect_codex_install(
-            _run_json(("codex", "plugin", "list", "--json"), cwd=project_root)
+            _run_json(build_list_command("codex"), cwd=project_root)
         )
         marketplace_payloads["codex"] = _run_json(
             ("codex", "plugin", "marketplace", "list", "--json"), cwd=project_root
         )
     if "claude" in probed and "claude" not in missing:
         installs["claude"] = detect_claude_install(
-            _run_json(("claude", "plugin", "list", "--json"), cwd=project_root)
+            _run_json(build_list_command("claude"), cwd=project_root)
         )
         marketplace_payloads["claude"] = _run_json(
             ("claude", "plugin", "marketplace", "list", "--json"), cwd=project_root
@@ -298,7 +304,7 @@ def main(argv: Sequence[str] | None = None) -> int:
                 _execute(command, cwd=project_root)
 
     for runtime in selected:
-        payload = _run_json((runtime, "plugin", "list", "--json"), cwd=project_root)
+        payload = _run_json(build_list_command(runtime), cwd=project_root)
         detected = (
             detect_codex_install(payload) if runtime == "codex" else detect_claude_install(payload)
         )
