@@ -48,11 +48,13 @@ Use an already configured provider when extending a site. Bucket names, account
 identifiers, credentials, and upload destinations come from the site or private
 configuration; do not provision new services as a side effect of drafting.
 
-For a configured R2 destination, supply MIME type explicitly:
+For a configured R2 destination, supply MIME type explicitly with the Cloudflare CLI (`cf`):
 
 ```bash
-wrangler r2 object put "$media_bucket/NNN-slug/figure.webp" \
-  --file figure.webp --content-type image/webp
+cf r2 objects put "NNN-slug/figure.webp" \
+  --bucket-name "$media_bucket" \
+  --file figure.webp \
+  --content-type image/webp
 curl -sI "$media_url"
 ```
 
