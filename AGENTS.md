@@ -2,7 +2,7 @@
 
 ## Purpose
 
-Waterology is a lightweight research workflow, deliverable, and reference package for Antigravity, Claude Code, Codex, OpenCode, and Pi.
+Waterology is a lightweight research workflow, deliverable, and reference package for Antigravity, Claude Code, Codex, Hermes, OpenCode, and Pi.
 
 ## Source layout
 

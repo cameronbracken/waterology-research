@@ -18,6 +18,7 @@ Install user-scoped adapters from the source checkout (or omit `--scope user` an
 pixi run waterology install antigravity --scope user
 pixi run waterology install claude --scope user
 pixi run waterology install codex --scope user
+pixi run waterology install hermes --scope user
 pixi run waterology install opencode --scope user
 pixi run waterology install pi --scope user
 pixi run waterology install all --scope user --dry-run

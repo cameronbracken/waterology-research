@@ -25,6 +25,7 @@ class Runtime(StrEnum):
     ANTIGRAVITY = "antigravity"
     CLAUDE = "claude"
     CODEX = "codex"
+    HERMES = "hermes"
     OPENCODE = "opencode"
     PI = "pi"
 
@@ -1226,6 +1227,15 @@ def _installation_layout(
         trusted_root = _absolute_lexical(target)
         return _runtime_directories(runtime, trusted_root), trusted_root
 
+    if runtime is Runtime.HERMES:
+        hermes_home = os.environ.get("HERMES_HOME", "").strip()
+        if hermes_home:
+            trusted_root = _absolute_lexical(Path(hermes_home).expanduser())
+            return {"skills": trusted_root / "skills" / "waterology"}, trusted_root
+
+        trusted_root = _absolute_lexical(Path.home())
+        return {"skills": trusted_root / ".hermes" / "skills" / "waterology"}, trusted_root
+
     if runtime is Runtime.OPENCODE:
         config_home = os.environ.get("XDG_CONFIG_HOME")
         if config_home:
@@ -1270,6 +1280,8 @@ def _runtime_directories(runtime: Runtime, base: Path) -> dict[str, Path]:
         }
     if runtime is Runtime.CODEX:
         return {"skills": base / ".agents" / "skills", "agents": base / ".codex" / "agents"}
+    if runtime is Runtime.HERMES:
+        return {"skills": base / ".hermes" / "skills"}
     if runtime is Runtime.OPENCODE:
         return {"skills": base / ".opencode" / "skills", "agents": base / ".opencode" / "agents"}
     return {
@@ -1334,7 +1346,11 @@ def _mcp_configuration_actions(
     scope: InstallScope,
     trusted_root: Path,
 ) -> tuple[InstallAction, ...]:
-    if scope is not InstallScope.PROJECT or runtime in {Runtime.ANTIGRAVITY, Runtime.PI}:
+    if scope is not InstallScope.PROJECT or runtime in {
+        Runtime.ANTIGRAVITY,
+        Runtime.HERMES,
+        Runtime.PI,
+    }:
         return ()
     source_id, relative = {
         Runtime.CLAUDE: (".mcp.json", ".mcp.json"),

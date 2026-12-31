@@ -4,7 +4,7 @@ from waterology.runtime.install import Runtime
 def runtime_mcp_config(runtime: Runtime) -> dict[str, object]:
     if runtime in (Runtime.ANTIGRAVITY, Runtime.CLAUDE, Runtime.PI):
         return {"mcpServers": {"waterology": {"command": "waterology-mcp"}}}
-    if runtime is Runtime.CODEX:
+    if runtime in (Runtime.CODEX, Runtime.HERMES):
         return {"mcp_servers": {"waterology": {"command": "waterology-mcp"}}}
     return {
         "$schema": "https://opencode.ai/config.json",
@@ -35,6 +35,8 @@ def registration_command(runtime: Runtime) -> tuple[str, ...] | None:
             "--",
             "waterology-mcp",
         )
+    if runtime is Runtime.HERMES:
+        return ("hermes", "mcp", "add", "waterology", "--", "waterology-mcp")
     if runtime is Runtime.PI:
         return ("pi", "mcp", "add", "--local", "waterology", "--", "waterology-mcp")
     return None

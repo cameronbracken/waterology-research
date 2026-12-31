@@ -37,6 +37,7 @@ def test_runtime_config_snippets_contain_no_machine_paths_or_environment() -> No
         Runtime.ANTIGRAVITY,
         Runtime.CLAUDE,
         Runtime.CODEX,
+        Runtime.HERMES,
         Runtime.OPENCODE,
         Runtime.PI,
     ):
@@ -61,6 +62,27 @@ def test_antigravity_uses_mcp_config_and_cli_registration() -> None:
         "mcp",
         "add",
         "waterology",
+        "waterology-mcp",
+    ]
+
+
+def test_hermes_uses_mcp_servers_config_and_cli_registration() -> None:
+    assert runtime_mcp_config(Runtime.HERMES) == {
+        "mcp_servers": {"waterology": {"command": "waterology-mcp"}}
+    }
+
+    result = runner.invoke(app, ["mcp", "config", "hermes", "--json"])
+
+    assert result.exit_code == 0
+    payload = json.loads(result.stdout)
+    assert payload["runtime"] == "hermes"
+    assert payload["config"] == {"mcp_servers": {"waterology": {"command": "waterology-mcp"}}}
+    assert payload["command"] == [
+        "hermes",
+        "mcp",
+        "add",
+        "waterology",
+        "--",
         "waterology-mcp",
     ]
 
@@ -113,6 +135,14 @@ def test_registration_commands_use_supported_runtime_interfaces() -> None:
         "waterology-mcp",
     )
     assert registration_command(Runtime.CODEX) is None
+    assert registration_command(Runtime.HERMES) == (
+        "hermes",
+        "mcp",
+        "add",
+        "waterology",
+        "--",
+        "waterology-mcp",
+    )
     assert registration_command(Runtime.OPENCODE) is None
     assert registration_command(Runtime.PI) == (
         "pi",

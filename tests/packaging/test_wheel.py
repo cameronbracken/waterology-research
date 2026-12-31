@@ -174,6 +174,17 @@ def test_pi_project_install_smoke(tmp_path: Path) -> None:
     _assert_manifest_covers_installed_destinations(manifest)
 
 
+def test_hermes_project_install_smoke(tmp_path: Path) -> None:
+    result = runner.invoke(app, ["install", "hermes", "--target", str(tmp_path)])
+
+    assert result.exit_code == 0, result.stdout
+    assert (tmp_path / ".hermes/skills/project-conventions/SKILL.md").is_file()
+    assert not (tmp_path / ".hermes/agents").exists()
+    manifest = tmp_path / ".hermes/.waterology-install.json"
+    assert manifest.is_file()
+    _assert_manifest_covers_installed_destinations(manifest)
+
+
 def test_all_runtime_dry_run_is_json_and_read_only(tmp_path: Path) -> None:
     result = runner.invoke(
         app,

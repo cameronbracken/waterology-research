@@ -46,7 +46,7 @@ def test_copy_install_writes_manifest_and_assets(tmp_path: Path) -> None:
     assert (tmp_path / ".opencode/agents/researcher.md").is_file()
     manifest = json.loads((tmp_path / ".opencode/.waterology-install.json").read_text())
     assert manifest["schema"] == 1
-    assert manifest["waterology_version"] == "1.0.5"
+    assert manifest["waterology_version"] == "1.0.6"
     assert "agents/researcher.md" in manifest["assets"]
     serialized = (tmp_path / ".opencode/.waterology-install.json").read_text()
     assert serialized == json.dumps(manifest, indent=2, sort_keys=True) + "\n"
@@ -57,6 +57,7 @@ def test_copy_install_writes_manifest_and_assets(tmp_path: Path) -> None:
     [
         (Runtime.ANTIGRAVITY, ".agent/skills/"),
         (Runtime.CLAUDE, ".claude/skills/"),
+        (Runtime.HERMES, ".hermes/skills/"),
         (Runtime.OPENCODE, ".opencode/skills/"),
         (Runtime.PI, ".pi/skills/waterology-"),
     ],
@@ -224,6 +225,35 @@ def test_codex_install_writes_agents_and_config_without_skills(tmp_path: Path) -
     assert (tmp_path / ".codex/config.toml").read_text(encoding="utf-8") == (
         '[mcp_servers.waterology]\ncommand = "waterology-mcp"\n'
     )
+
+
+def test_hermes_user_categorized_install_preserves_other_categories_and_retires_skills(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    hermes_home = tmp_path / "hermes"
+    other_skill = hermes_home / "skills/research/arxiv/SKILL.md"
+    other_skill.parent.mkdir(parents=True)
+    other_skill.write_text("---\nname: arxiv\ndescription: ArXiv search.\n---\n")
+    monkeypatch.setenv("HERMES_HOME", str(hermes_home))
+
+    plan = build_install_plan(
+        Runtime.HERMES,
+        InstallScope.USER,
+        Path("unused"),
+        InstallMode.COPY,
+        AssetCatalog.discover(),
+    )
+    apply_install_plan(plan)
+
+    manifest_path = hermes_home / "skills/.waterology-install.json"
+    manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+    assert "waterology/project-conventions" in manifest["assets"]
+    assert other_skill.is_file()
+
+    retired = plan.actions[0]
+    apply_install_plan(replace(plan, actions=plan.actions[1:]))
+    assert not retired.destination.exists()
+    assert other_skill.is_file()
 
 
 def test_force_refuses_an_unowned_broken_symlink(tmp_path: Path) -> None:

@@ -78,6 +78,21 @@ def test_project_antigravity_plan_installs_skills_and_agents(tmp_path: Path) -> 
     assert not any(destination.endswith(".json") for destination in destinations)
 
 
+def test_project_hermes_plan_installs_skills_only(tmp_path: Path) -> None:
+    plan = build_install_plan(
+        runtime=Runtime.HERMES,
+        scope=InstallScope.PROJECT,
+        target=tmp_path,
+        mode=InstallMode.COPY,
+        catalog=AssetCatalog.discover(),
+    )
+
+    destinations = {action.destination.relative_to(tmp_path).as_posix() for action in plan.actions}
+    assert ".hermes/skills/project-conventions" in destinations
+    assert all(destination.startswith(".hermes/skills/") for destination in destinations)
+    assert plan.trusted_root == tmp_path.absolute()
+
+
 def test_project_opencode_plan_uses_v2_paths(tmp_path: Path) -> None:
     plan = build_install_plan(
         runtime=Runtime.OPENCODE,
@@ -102,6 +117,7 @@ def test_project_opencode_plan_uses_v2_paths(tmp_path: Path) -> None:
             {".claude/.waterology-install.json", ".waterology-claude-install.json"},
         ),
         (Runtime.CODEX, {".codex/.waterology-install.json"}),
+        (Runtime.HERMES, {".hermes/.waterology-install.json"}),
         (
             Runtime.OPENCODE,
             {".opencode/.waterology-install.json", ".waterology-opencode-install.json"},
@@ -268,6 +284,70 @@ def test_user_opencode_plan_falls_back_when_xdg_config_home_is_empty(
 
     destinations = {action.destination.relative_to(tmp_path).as_posix() for action in plan.actions}
     assert ".config/opencode/skills/project-conventions" in destinations
+
+
+def test_user_hermes_plan_uses_categorized_skills_directory(tmp_path: Path, monkeypatch) -> None:
+    monkeypatch.setattr(Path, "home", classmethod(lambda cls: tmp_path))
+    monkeypatch.delenv("HERMES_HOME", raising=False)
+
+    plan = build_install_plan(
+        runtime=Runtime.HERMES,
+        scope=InstallScope.USER,
+        target=Path("unused"),
+        mode=InstallMode.COPY,
+        catalog=AssetCatalog.discover(),
+    )
+
+    destinations = {action.destination.relative_to(tmp_path).as_posix() for action in plan.actions}
+    manifests = {action.manifest.relative_to(tmp_path).as_posix() for action in plan.actions}
+    assert ".hermes/skills/waterology/project-conventions" in destinations
+    assert all(destination.startswith(".hermes/skills/waterology/") for destination in destinations)
+    assert manifests == {".hermes/skills/.waterology-install.json"}
+    assert plan.trusted_root == tmp_path.absolute()
+
+
+def test_user_hermes_plan_honors_hermes_home(tmp_path: Path, monkeypatch) -> None:
+    hermes_home = tmp_path / "hermes-profile"
+    monkeypatch.setenv("HERMES_HOME", str(hermes_home))
+    monkeypatch.setattr(
+        Path,
+        "home",
+        classmethod(lambda cls: (_ for _ in ()).throw(AssertionError("Path.home() was called"))),
+    )
+
+    plan = build_install_plan(
+        runtime=Runtime.HERMES,
+        scope=InstallScope.USER,
+        target=Path("unused"),
+        mode=InstallMode.COPY,
+        catalog=AssetCatalog.discover(),
+    )
+
+    destinations = {
+        action.destination.relative_to(hermes_home).as_posix() for action in plan.actions
+    }
+    manifests = {action.manifest.relative_to(hermes_home).as_posix() for action in plan.actions}
+    assert "skills/waterology/project-conventions" in destinations
+    assert manifests == {"skills/.waterology-install.json"}
+    assert plan.trusted_root == hermes_home.absolute()
+
+
+def test_user_hermes_plan_falls_back_when_hermes_home_is_empty(
+    tmp_path: Path, monkeypatch
+) -> None:
+    monkeypatch.setattr(Path, "home", classmethod(lambda cls: tmp_path))
+    monkeypatch.setenv("HERMES_HOME", "   ")
+
+    plan = build_install_plan(
+        runtime=Runtime.HERMES,
+        scope=InstallScope.USER,
+        target=Path("unused"),
+        mode=InstallMode.COPY,
+        catalog=AssetCatalog.discover(),
+    )
+
+    destinations = {action.destination.relative_to(tmp_path).as_posix() for action in plan.actions}
+    assert ".hermes/skills/waterology/project-conventions" in destinations
 
 
 def test_project_plan_rejects_active_asset_catalog_root() -> None:

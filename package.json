@@ -1,7 +1,7 @@
 {
   "name": "waterology-research",
-  "version": "1.0.5",
-  "description": "Lightweight research conventions, deliverable templates, and reference tools for Antigravity, Claude Code, Codex, OpenCode, and Pi",
+  "version": "1.0.6",
+  "description": "Lightweight research conventions, deliverable templates, and reference tools for Antigravity, Claude Code, Codex, Hermes, OpenCode, and Pi",
   "private": true,
   "keywords": [
     "pi-package",

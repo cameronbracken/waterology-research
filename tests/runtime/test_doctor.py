@@ -61,6 +61,7 @@ def test_doctor_json_reports_runtime_commands_and_extras(monkeypatch, tmp_path: 
     assert payload["runtimes"]["antigravity"]["status"] == "warn"
     assert payload["runtimes"]["codex"]["status"] == "pass"
     assert payload["runtimes"]["claude"]["status"] == "warn"
+    assert payload["runtimes"]["hermes"]["status"] == "warn"
     assert payload["runtimes"]["pi"]["status"] == "warn"
     assert payload["mcp"]["sdk"]["status"] in {"pass", "warn"}
     assert payload["mcp"]["server"]["status"] == "warn"
@@ -90,6 +91,18 @@ def test_doctor_detects_requested_pi_runtime(monkeypatch, tmp_path: Path) -> Non
     assert result.exit_code == 0
     payload = json.loads(result.stdout)
     assert payload["runtimes"]["pi"]["status"] == "pass"
+
+
+def test_doctor_detects_requested_hermes_runtime(monkeypatch, tmp_path: Path) -> None:
+    hermes = tmp_path / "bin" / "hermes"
+    monkeypatch.setenv("WATEROLOGY_CONFIG", str(tmp_path / "missing-config.toml"))
+    monkeypatch.setattr("shutil.which", lambda name: str(hermes) if name == "hermes" else None)
+
+    result = runner.invoke(app, ["doctor", "--runtime", "hermes", "--json"])
+
+    assert result.exit_code == 0
+    payload = json.loads(result.stdout)
+    assert payload["runtimes"]["hermes"]["status"] == "pass"
 
 
 def test_doctor_returns_exit_one_when_requested_runtime_is_missing(

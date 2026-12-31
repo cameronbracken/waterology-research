@@ -1,6 +1,6 @@
 # waterology-research
 
-Waterology is a lightweight set of research conventions, deliverable templates, deterministic verifiers, and scholarly reference tools for [Antigravity](https://antigravity.google/), [Claude Code](https://claude.com/claude-code), [Codex](https://openai.com/codex/), [OpenCode](https://opencode.ai/), and [Pi](https://pi.dev/). It supports reproducible computational research across Python, R, Julia, Fortran, Quarto, Markdown, and LaTeX without adding database ceremony or token overhead.
+Waterology is a lightweight set of research conventions, deliverable templates, deterministic verifiers, and scholarly reference tools for [Antigravity](https://antigravity.google/), [Claude Code](https://claude.com/claude-code), [Codex](https://openai.com/codex/), [Hermes](https://hermesagent.com/), [OpenCode](https://opencode.ai/), and [Pi](https://pi.dev/). It supports reproducible computational research across Python, R, Julia, Fortran, Quarto, Markdown, and LaTeX without adding database ceremony or token overhead.
 
 Research workflows are runtime neutral. Private machine details, accounts, and credentials stay in [personal configuration](docs/local-configuration.md).
 
@@ -43,6 +43,7 @@ pixi install
 pixi run waterology install antigravity --scope user
 pixi run waterology install claude --scope user
 pixi run waterology install codex --scope user
+pixi run waterology install hermes --scope user
 pixi run waterology install opencode --scope user
 pixi run waterology install pi --scope user
 pixi run waterology install all --scope user --dry-run
@@ -60,6 +61,8 @@ pixi run waterology install all --target ../my-project --dry-run
 Root `skills/` is canonical. Codex loads skills and MCP from `.codex-plugin/plugin.json` (`pixi run reinstall-plugins --runtime codex`), while `waterology install codex` installs generated agents in `.codex/agents/`. See the [Codex plugin documentation](https://developers.openai.com/plugins/concepts/plugins), [OpenCode skills documentation](https://opencode.ai/docs/skills), and [OpenCode agent documentation](https://opencode.ai/v2/docs/agents).
 
 Antigravity installs skills and agents under `.agent/skills/` and `.agent/agents/` (or `~/.gemini/config/skills/` and `~/.gemini/config/agents/` with `--scope user`). Register the MCP server with `agy mcp add waterology waterology-mcp`, or print registration snippets with `waterology mcp config <runtime>`.
+
+Hermes installs skills under `.hermes/skills/` in project scope (run `hermes skills trust` once per repository to activate repo-local skills) or under `$HERMES_HOME/skills/waterology/` (default `~/.hermes/skills/waterology/`) with `--scope user`. Hermes spawns subagents dynamically with `delegate_task`, so no static agent files are installed. Register the MCP server with `hermes mcp add waterology -- waterology-mcp`, or print the `mcp_servers` snippet with `waterology mcp config hermes`.
 
 Pi loads `package.json` directly (`pi install /path/to/waterology-research` and `pi install npm:pi-subagents`), including `pi-extensions/waterology-mcp.ts`.
 

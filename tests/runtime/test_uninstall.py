@@ -25,6 +25,7 @@ def test_round_trip(tmp_path, monkeypatch, runtime, scope, mode):
     home.mkdir()
     monkeypatch.setattr(Path, "home", classmethod(lambda cls: home))
     monkeypatch.setenv("XDG_CONFIG_HOME", str(home / "config"))
+    monkeypatch.delenv("HERMES_HOME", raising=False)
     plan = build_install_plan(runtime, scope, tmp_path / "project", mode, AssetCatalog.discover())
     apply_install_plan(plan)
     user_file = plan.actions[0].destination.parent / "personal.txt"

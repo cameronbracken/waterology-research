@@ -108,7 +108,7 @@ def _selected_runtimes(value: str) -> tuple[Runtime, ...]:
         return (Runtime(value),)
     except ValueError as error:
         raise typer.BadParameter(
-            "must be one of: antigravity, claude, codex, opencode, pi, all",
+            "must be one of: antigravity, claude, codex, hermes, opencode, pi, all",
             param_hint="runtime",
         ) from error
 
@@ -275,7 +275,7 @@ def render(
 @app.command()
 def install(
     ctx: typer.Context,
-    runtime: str = typer.Argument(..., metavar="<antigravity|claude|codex|opencode|pi|all>"),
+    runtime: str = typer.Argument(..., metavar="<antigravity|claude|codex|hermes|opencode|pi|all>"),
     scope: InstallScope = _INSTALL_SCOPE_OPTION,
     target: Path = _INSTALL_TARGET_OPTION,
     mode: InstallMode = _INSTALL_MODE_OPTION,
@@ -385,7 +385,7 @@ def install_recover(
 @app.command()
 def uninstall(
     ctx: typer.Context,
-    runtime: str = typer.Argument(..., metavar="<antigravity|claude|codex|opencode|pi|all>"),
+    runtime: str = typer.Argument(..., metavar="<antigravity|claude|codex|hermes|opencode|pi|all>"),
     scope: InstallScope = _INSTALL_SCOPE_OPTION,
     target: Path = _INSTALL_TARGET_OPTION,
     dry_run: bool = typer.Option(False, "--dry-run"),

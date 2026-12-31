@@ -20,6 +20,7 @@ _RUNTIME_COMMANDS: dict[str, str] = {
     "antigravity": "agy",
     "claude": "claude",
     "codex": "codex",
+    "hermes": "hermes",
     "opencode": "opencode",
     "pi": "pi",
 }
